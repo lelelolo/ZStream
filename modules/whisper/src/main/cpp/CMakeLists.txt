@@ -24,11 +24,15 @@ set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
 set(GGML_STATIC ${IS_RELEASE} CACHE BOOL "" FORCE)
 set(GGML_LTO ${IS_RELEASE} CACHE BOOL "" FORCE)
+# Vulkan is optional.  Keep it off by default so Windows builds do not need
+# to recursively fetch Vulkan-Hpp and its submodules at configure time.
+option(ENABLE_WHISPER_VULKAN "Build Whisper with the Vulkan backend" OFF)
 
-if (CMAKE_ANDROID_ARCH_ABI MATCHES "arm64")
+if (CMAKE_ANDROID_ARCH_ABI MATCHES "arm64" AND ENABLE_WHISPER_VULKAN)
     set(GGML_VULKAN ON CACHE BOOL "Enable Vulkan" FORCE)
     FetchContent_Declare(vk_hpp GIT_REPOSITORY https://github.com/KhronosGroup/Vulkan-Hpp
             GIT_TAG v1.3.275
+            GIT_SUBMODULES ""
     )
     # Pinned for reproducible builds (main @ 2026-11-04)
     FetchContent_Declare(SPIRV-Headers GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Headers
@@ -38,8 +42,17 @@ if (CMAKE_ANDROID_ARCH_ABI MATCHES "arm64")
     FetchContent_MakeAvailable(vk_hpp SPIRV-Headers)
     include_directories(${vk_hpp_SOURCE_DIR})
     include_directories(${SPIRV-Headers_SOURCE_DIR}/include)
-    set(Vulkan_INCLUDE_DIR "${ANDROID_NDK}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include")
-    set(Vulkan_GLSLC_EXECUTABLE "${ANDROID_NDK}/shader-tools/linux-x86_64/glslc" CACHE FILEPATH "" FORCE)
+    # Android NDK prebuilt tools are named for the build host.  The former
+    # linux-x86_64 paths broke CMake configuration on Windows.
+    if (CMAKE_HOST_WIN32)
+        set(ANDROID_NDK_HOST_TAG windows-x86_64)
+    elseif (CMAKE_HOST_APPLE)
+        set(ANDROID_NDK_HOST_TAG darwin-x86_64)
+    else ()
+        set(ANDROID_NDK_HOST_TAG linux-x86_64)
+    endif ()
+    set(Vulkan_INCLUDE_DIR "${ANDROID_NDK}/toolchains/llvm/prebuilt/${ANDROID_NDK_HOST_TAG}/sysroot/usr/include")
+    set(Vulkan_GLSLC_EXECUTABLE "${ANDROID_NDK}/shader-tools/${ANDROID_NDK_HOST_TAG}/glslc" CACHE FILEPATH "" FORCE)
     set(Vulkan_GLSLANG_VALIDATOR_EXECUTABLE "${Vulkan_GLSLC_EXECUTABLE}" CACHE FILEPATH "" FORCE)
     set(Vulkan_glslangValidator_FOUND TRUE CACHE BOOL "" FORCE)
     find_library(Vulkan_LIBRARY vulkan)
@@ -52,6 +65,7 @@ FetchContent_Declare(
         GIT_REPOSITORY https://github.com/ggml-org/whisper.cpp.git
         # Pinned for reproducible builds (master @ 2026-11-05, 1.9.5-dev)
         GIT_TAG 727d3e7666485e12450746b523bfb4e7f057cc5e
+        GIT_SUBMODULES ""
 )
 FetchContent_MakeAvailable(whispercpp)
 
@@ -61,6 +75,9 @@ target_include_directories(whisper_jni PRIVATE ${whispercpp_SOURCE_DIR})
 
 if (CMAKE_ANDROID_ARCH_ABI MATCHES "arm64")
     target_compile_options(whisper_jni PRIVATE -march=armv8.2-a+fp16+simd+dotprod)
+endif ()
+
+if (CMAKE_ANDROID_ARCH_ABI MATCHES "arm64" AND ENABLE_WHISPER_VULKAN)
     target_link_libraries(whisper_jni PRIVATE ${VULKAN_LIB})
 elseif (CMAKE_ANDROID_ARCH_ABI STREQUAL "x86")
     set(GGML_AVX2 OFF CACHE BOOL "" FORCE)
