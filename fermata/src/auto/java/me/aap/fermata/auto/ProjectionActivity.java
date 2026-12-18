@@ -9,7 +9,6 @@ import static me.aap.utils.function.ResultConsumer.Cancel.isCancellation;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.database.ContentObserver;
-import android.media.projection.MediaProjectionConfig;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
@@ -142,16 +141,6 @@ public class ProjectionActivity extends ActivityBase {
 		AccessibilityEventDispatcherService.autoClickOnButton(
 				getString(R.string.media_projection_action_text));
 		var mm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-			// Always capture the entire screen. Single-app capture stops producing
-			// frames as soon as another app is opened on the phone, and switching
-			// apps then needs a new consent dialog. Whole-display capture has
-			// neither problem and is framed identically (the system fits and
-			// centres both the same way). It also leaves a single "Start" button
-			// for autoClickOnButton() to press, so no picker step.
-			return startActivityForResult(() -> mm.createScreenCaptureIntent(
-					MediaProjectionConfig.createConfigForDefaultDisplay()));
-		}
 		return startActivityForResult(mm::createScreenCaptureIntent);
 	}
 
