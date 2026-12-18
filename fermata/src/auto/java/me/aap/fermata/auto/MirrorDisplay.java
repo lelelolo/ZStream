@@ -432,7 +432,10 @@ public class MirrorDisplay {
 			paint.setTextAlign(Paint.Align.CENTER);
 			paint.setTextSize(h / 10f);
 			var text = FermataApplication.get().getString(msg);
-			var sl = StaticLayout.Builder.obtain(text, 0, text.length(), paint, w).setMaxLines(5)
+			// Wrap to a centred square, not the full width: in zoom-to-fill mode the
+			// surface is wider than the visible pane and only its middle is shown.
+			var sl = StaticLayout.Builder.obtain(text, 0, text.length(), paint, Math.min(w, h))
+					.setMaxLines(5)
 					.setEllipsize(TextUtils.TruncateAt.END).setIncludePad(true).build();
 			c.drawColor(Color.BLACK);
 			c.translate(w / 2f, h / 2f - sl.getHeight() / 2f);
