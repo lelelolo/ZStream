@@ -264,6 +264,8 @@ public class NavBarMediator extends PrefNavBarMediator
 				ScalableTextView v = new ScalableTextView(ctx);
 				String url = "https://github.com/AndreyPavlenko/Fermata";
 				String html = ctx.getString(R.string.about_html, VERSION_NAME, VERSION_CODE, url);
+				// ZStream: credit line under Fermata's own About text
+				html += ctx.getString(R.string.zstream_about_html, "https://github.com/lelelolo/ZStream");
 				int pad = UiUtils.toIntPx(ctx, 10);
 				v.setPadding(pad, pad, pad, pad);
 				v.setText(HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY));

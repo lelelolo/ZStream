@@ -1,8 +1,8 @@
 name: Build APK
 
+# ZStream: manual runs only. Automatic builds would be signed with a throwaway key
+# that cannot update a real install. Official APKs are on the Releases page.
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 concurrency:

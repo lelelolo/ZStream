@@ -4,12 +4,10 @@ import static android.media.AudioManager.ADJUST_LOWER;
 import static android.media.AudioManager.ADJUST_RAISE;
 import static android.media.AudioManager.FLAG_SHOW_UI;
 import static android.media.AudioManager.STREAM_MUSIC;
-import static android.os.Build.VERSION.SDK_INT;
 import static android.view.InputDevice.SOURCE_CLASS_POINTER;
 import static android.view.MotionEvent.ACTION_SCROLL;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.concurrent.TimeUnit.MINUTES;
-import static me.aap.fermata.util.Utils.createDownloader;
 import static me.aap.utils.async.Completed.completed;
 import static me.aap.utils.async.Completed.completedNull;
 import static me.aap.utils.async.Completed.completedVoid;
@@ -22,20 +20,16 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.view.MotionEvent;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.core.content.FileProvider;
 
 import com.google.android.play.core.splitcompat.SplitCompat;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -49,13 +43,13 @@ import me.aap.fermata.R;
 import me.aap.fermata.addon.AddonInfo;
 import me.aap.fermata.addon.AddonManager;
 import me.aap.fermata.media.service.FermataMediaServiceConnection;
+import me.aap.fermata.util.Utils;
 import me.aap.utils.app.App;
 import me.aap.utils.async.FutureSupplier;
 import me.aap.utils.collection.NaturalOrderComparator;
 import me.aap.utils.function.Supplier;
 import me.aap.utils.log.Log;
 import me.aap.utils.net.http.HttpConnection;
-import me.aap.utils.net.http.HttpFileDownloader;
 import me.aap.utils.pref.PreferenceStore;
 import me.aap.utils.pref.PreferenceStore.Pref;
 import me.aap.utils.text.TextUtils;
@@ -176,6 +170,14 @@ public class MainActivity extends SplitCompatActivityBase
 		});
 	}
 
+	/**
+	 * ZStream: updates are published at github.com/lelelolo/ZStream. The app only tells the user
+	 * and opens the release page - the APK has to be installed with KingInstaller, otherwise
+	 * Android Auto stops showing the app.
+	 */
+	private static final String UPDATE_REPO = "lelelolo/ZStream";
+	private static final String UPDATE_PAGE = "https://github.com/" + UPDATE_REPO + "/releases/latest";
+
 	public void checkUpdates() {
 		if (!BuildConfig.AUTO) return;
 
@@ -199,7 +201,7 @@ public class MainActivity extends SplitCompatActivityBase
 			}, 1, MINUTES);
 		}
 
-		String reqUrl = "https://api.github.com/repos/AndreyPavlenko/Fermata/releases/latest";
+		String reqUrl = "https://api.github.com/repos/" + UPDATE_REPO + "/releases/latest";
 		HttpConnection.connect(o -> o.url(reqUrl), (resp, err) -> {
 			if (err != null) {
 				Log.e(err, "Failed to check updates");
@@ -219,19 +221,15 @@ public class MainActivity extends SplitCompatActivityBase
 					res[0] = tag;
 					int idx = tag.indexOf('(');
 					if (idx != -1) tag = tag.substring(0, idx);
+					tag = tag.trim();
+					// Tags look like v2.0.3-zs1, VERSION_NAME like 2.0.3-zs1
+					if (tag.startsWith("v") || tag.startsWith("V")) tag = tag.substring(1);
 
-					if (NaturalOrderComparator.compareNatural(BuildConfig.VERSION_NAME, tag.trim()) < 0) {
+					if (NaturalOrderComparator.compareNatural(BuildConfig.VERSION_NAME, tag) < 0) {
 						Log.i("New version is available: ", res[0]);
-						JSONArray assets = json.getJSONArray("assets");
-						String ext = "armeabi".equals(Build.SUPPORTED_ABIS[0]) ? "-arm.apk" : "-arm64.apk";
-
-						for (int i = 0, n = assets.length(); i < n; i++) {
-							JSONObject asset = assets.getJSONObject(i);
-							String name = asset.getString("name");
-							if (name.endsWith(ext)) res[1] = asset.getString("browser_download_url");
-						}
-
-						return (res[1] != null) ? completed(res) : completedNull();
+						String page = json.optString("html_url", "");
+						res[1] = page.startsWith("https://github.com/" + UPDATE_REPO + "/") ? page : UPDATE_PAGE;
+						return completed(res);
 					} else {
 						Log.i("The latest release version - ", res[0], ". Application is up to date");
 						return completedNull();
@@ -243,78 +241,12 @@ public class MainActivity extends SplitCompatActivityBase
 			}).main().onSuccess(res -> {
 				if (res == null) return;
 				UiUtils.showQuestion(getContext(), getString(R.string.update),
-								getString(R.string.update_question, res[0]),
+								getString(R.string.zstream_update_available, res[0]),
 								AppCompatResources.getDrawable(getContext(), R.drawable.notification))
-						.onSuccess(r -> update(res[1], ps, deletePref));
+						.onSuccess(r -> Utils.openUrl(this, res[1]));
 			});
 
 			return completedVoid();
 		});
-	}
-
-	private FutureSupplier<Void> update(String uri, PreferenceStore ps,
-																			Pref<Supplier<String[]>> deletePref) {
-		if (!BuildConfig.AUTO) return completedVoid();
-		try {
-			File tmp;
-			File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-
-			if ((tmp = createTempFile(dir)) == null) {
-				App app = App.get();
-				File cache = app.getExternalCacheDir();
-				if (cache == null) cache = app.getCacheDir();
-				dir = new File(cache, "updates");
-				//noinspection ResultOfMethodCallIgnored
-				dir.mkdirs();
-				if ((tmp = createTempFile(dir)) == null) {
-					App.get()
-							.run(() -> showAlert(this, "Update failed - unable to create a temporary " + "file"
-							));
-					return completedVoid();
-				}
-			}
-
-			File f = tmp;
-
-			synchronized (this) {
-				List<String> l = new ArrayList<>(Arrays.asList(ps.getStringArrayPref(deletePref)));
-				l.add(f.getAbsolutePath());
-				ps.applyStringArrayPref(deletePref, l.toArray(new String[0]));
-			}
-
-			HttpFileDownloader d = createDownloader(getContext(), uri);
-			return d.download(uri, f).then(s -> {
-				Uri u = (SDK_INT >= Build.VERSION_CODES.N) ?
-						FileProvider.getUriForFile(getApplicationContext(), getPackageName() + ".FileProvider",
-								f) : Uri.fromFile(f);
-
-				try {
-					installApk(u, true);
-				} catch (Exception ex) {
-					Log.e(ex, "Update failed");
-					App.get().run(() -> showAlert(this, "Update failed: " + ex.getLocalizedMessage()));
-					return failed(ex);
-				}
-
-				return completedVoid();
-			}).onFailure(err -> {
-				Log.e(err, "Failed to download apk: ", uri);
-				App.get().run(() -> showAlert(this, "Failed to download apk: " + uri));
-			});
-		} catch (Exception ex) {
-			Log.e(ex, "Update failed");
-			App.get().run(() -> showAlert(this, "Update failed: " + ex.getLocalizedMessage()));
-			return failed(ex);
-		}
-	}
-
-	private static File createTempFile(File dir) {
-		try {
-			if (dir == null) return null;
-			return File.createTempFile("Fermata-", ".apk", dir);
-		} catch (Exception ex) {
-			Log.e(ex, "Failed to create a temporary file in the directory ", dir);
-			return null;
-		}
 	}
 }

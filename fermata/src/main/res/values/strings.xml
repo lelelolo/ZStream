@@ -362,6 +362,9 @@
     <string name="check_updates">Check for updates on startup</string>
     <string name="update">Update</string>
     <string name="update_question">New version %1$s is available.\nWould you like to update the app?</string>
+    <!-- ZStream -->
+    <string name="zstream_update_available" translatable="false">ZStream %1$s is available.\n\nTap OK to open the download page. Install the new APK with KingInstaller, the same way as the first time, so Android Auto keeps showing ZStream.</string>
+    <string name="zstream_about_html" translatable="false"><![CDATA[<p><b>ZStream edition:</b> an unofficial Android Auto build based on Fermata Media Player by Andrey Pavlenko. Not affiliated with Zeekr or Google.<br>%1$s</p>]]></string>
     <string name="export_prefs">Export preferences to file</string>
     <string name="export_prefs_sub">Export settings, folders, playlists etc. to file</string>
     <string name="export_prefs_ok">Preferences have been saved in file %1$s.</string>

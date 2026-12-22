@@ -1,6 +1,8 @@
 ext {
-    VERSION_CODE = libs.versions.appVersionCode.get().toInteger()
-    VERSION_NAME = libs.versions.appVersionName.get()
+    // ZStream: Fermata version + ZStream build number, e.g. 2.0.3-zs1 / 26901.
+    ZS_BUILD = (project.findProperty('ZS_BUILD') ?: libs.versions.zstreamBuild.get()).toString().toInteger()
+    VERSION_CODE = libs.versions.appVersionCode.get().toInteger() * 100 + ZS_BUILD
+    VERSION_NAME = libs.versions.appVersionName.get() + "-zs" + ZS_BUILD
     SDK_MIN_VERSION = libs.versions.sdkMin.get().toInteger()
     SDK_TARGET_VERSION = libs.versions.sdkTarget.get().toInteger()
     SDK_COMPILE_VERSION = libs.versions.sdkCompile.get().toInteger()
