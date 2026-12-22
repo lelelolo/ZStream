@@ -328,6 +328,11 @@ Still missing? Check [step 8](#8-check-that-it-worked), then see [Troubleshootin
    - If the car screen stays **black**, look at the phone. ZStream may have opened its own list of apps
      on top. Tap your app in that list (for example YouTube), and it appears in the car.
 
+> ⚠️ **Keep the shared app open on the phone.** Android only sends the picture while the app is visible on the
+> phone. If you minimise it, go to the home screen or open another app over it, the picture in the car
+> **freezes**. Open the app on the phone again and the picture continues. This is how Android's single-app
+> sharing works. It isn't a fault in your car or phone.
+
 > The very first time, the phone may open the permission pages from
 > [step 10](#10-give-zstream-its-permissions) one by one. Turn each one on, then go back.
 
@@ -341,8 +346,8 @@ after 5 seconds.
 | Button | What it does |
 |---|---|
 | ① **Fill / Fit** | **Fill** zooms in so the picture fills the space, and the left and right edges are cut off. **Fit** shows the whole phone picture, with black bars. ZStream remembers your choice. |
-| ② **Home** | Opens ZStream's list of apps on the phone. Press it again, or hold it, for the phone's home screen. The car only shows the app you shared, so you will mostly use Back. |
-| ③ **Back** | Same as the phone's back button. |
+| ② **Home** | Opens ZStream's list of apps on the phone. Press it again, or hold it, for the phone's home screen. ⚠️ Both cover the app you shared, so the car picture freezes until you open that app on the phone again. |
+| ③ **Back** | Same as the phone's back button. Use this one to move around in the app. On the app's first page, Back can close the app, and then the picture freezes too. |
 
 ### Switch to another app
 
@@ -408,6 +413,12 @@ phone › **Settings** › **Other** › switch off **Check for updates on start
   (wireless Android Auto: turn the phone's Bluetooth off and on). Then tap **ZStream Mirror** again, and
   the list comes back.
 - Don't force-stop ZStream to fix this. See the next item.
+
+**The picture in the car freezes**
+- The app you shared was minimised or covered on the phone. Open it on the phone again (recent apps button, then
+  tap the app), and the picture continues. See [Keep the shared app open](#start-a-mirror).
+- Don't lock the phone while mirroring. Locking it can stop the sharing. If that happens, unlock the phone and
+  start the Mirror again.
 
 **The mirror doesn't start, or taps on the car screen do nothing**
 - Check that ZStream Auto's **Accessibility** is still on. Android can switch it off after an update, or
