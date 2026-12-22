@@ -15,8 +15,8 @@ ZStream-<version>-arm64.apk        for example ZStream-2.0.3-zs1-arm64.apk
 This file works on any 64-bit Android phone (almost every phone made since 2019).
 Don't download "Source code (zip)" unless you want to build the app yourself.
 
-Then follow the **[install guide](../docs/INSTALL.md)**. If ZStream is already installed, follow
-[Updating](../docs/USING.md#updating) instead.
+Then follow the **[install guide](../README.md#install-zstream)** ([繁體中文](../README.zh-TW.md#安裝-zstream)).
+If ZStream is already installed, follow [Updating](../README.md#updating) ([繁體中文](../README.zh-TW.md#更新)) instead.
 
 ## Version numbers
 

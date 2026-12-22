@@ -42,7 +42,8 @@ owners can enjoy the same setup with less trial and error.
   installs anything by itself.
 - **Version numbers:** `2.0.3-zs1` means Fermata 2.0.3 plus ZStream build 1.
 - **About screen:** one extra line under Fermata's About text says this is the ZStream edition.
-- **Guides:** the install, usage and troubleshooting guides in [docs/](docs).
+- **Guides:** the install, usage and troubleshooting guide on the [main page](README.md), in English and
+  [繁體中文](README.zh-TW.md).
 
 The source code for all of these changes is in this repository, as the GPL-3.0 requires.
 
