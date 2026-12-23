@@ -35,12 +35,16 @@ owners can enjoy the same setup with less trial and error.
 ## What ZStream adds on top of Fermata 2.0.3
 
 - **Package name:** `me.aap.fermata.auto.ZStream`, with the app name "ZStream Auto", so it installs next to Fermata.
-- **Mirror, Fill / Fit button:** the phone picture can fill the car's screen area (zoom in, edges cut off) or
-  show the whole phone picture (fit, with black bars). Your choice is remembered.
-- **Mirror messages:** messages such as "Unlock your phone…" wrap inside the visible area in Fill mode.
+- **Whole-phone icons:** "ZStream Phone" (beside Waze or Google Maps) and "FS ZStream Phone" (full screen) show the
+  whole phone. Fermata's own Mirror icons show one app on Android 14 and newer.
+- **Fill / Fit button:** the picture can use the full width of the car's screen area without cutting off a 16:9
+  video, or show the whole phone picture with black bars. Your choice is remembered for each icon.
+- **Split screen:** the full-screen icons use only the part of the car screen that isn't covered.
+- **Messages:** when the shared app is hidden on the phone, the car shows a message, and one tap brings the app
+  back. All messages stay inside the visible area.
 - **Update notice:** checks this repository's releases and opens the download page. It never downloads or
   installs anything by itself.
-- **Version numbers:** `2.0.3-zs1` means Fermata 2.0.3 plus ZStream build 1.
+- **Version numbers:** `2.0.3-zs6` means Fermata 2.0.3 plus ZStream build 6.
 - **About screen:** one extra line under Fermata's About text says this is the ZStream edition.
 - **Guides:** the install, usage and troubleshooting guide on the [main page](README.md), in English and
   [繁體中文](README.zh-TW.md).

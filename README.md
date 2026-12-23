@@ -16,19 +16,34 @@
 
 ## What it does
 
-ZStream puts an app from your phone (for example YouTube) on your car's Android Auto screen.
-It was tested on a **Zeekr 7X** with a Samsung Galaxy phone on Android 17 (One UI 9).
+ZStream shows your phone on your car's Android Auto screen: the **whole phone**, or just **one app** such as
+YouTube. It was tested on a **Zeekr 7X** with a Samsung Galaxy phone on Android 17 (One UI 9).
 
-After installing, you get three icons in Android Auto:
+After installing, you get five icons in Android Auto:
 
-| Icon | What it does |
-|---|---|
-| **ZStream Mirror** (orange) | Shows one phone app in the Android Auto split screen, next to your map. |
-| **FS ZStream Mirror** | The same, but full screen. |
-| **ZStream Auto** | Fermata's own car screen, with its built-in YouTube and web browser. *Experimental:* on the Zeekr it has shown a black screen before. If that happens, use the Mirror icons. |
+| | Icon | What it shows | Where |
+|---|---|---|---|
+| <img src="docs/images/icon-phone.png" width="40" alt="Yellow icon"> | **ZStream Phone** (yellow) | Your whole phone | Beside Waze or Google Maps |
+| <img src="docs/images/icon-fs-phone.png" width="40" alt="Green icon"> | **FS ZStream Phone** (green) | Your whole phone | Full screen |
+| <img src="docs/images/icon-mirror.png" width="40" alt="Orange icon"> | **ZStream Mirror** (orange) | One phone app | Beside Waze or Google Maps |
+| <img src="docs/images/icon-fs-mirror.png" width="40" alt="Purple icon"> | **FS ZStream Mirror** (purple) | One phone app | Full screen |
+| <img src="docs/images/icon-auto.png" width="40" alt="Blue icon"> | **ZStream Auto** (blue) | Fermata's own car screen, with its built-in YouTube and web browser. *Experimental:* on the Zeekr it has shown a black screen before. If that happens, use another icon. | Beside your map |
 
-The Mirror icons show **one phone app at a time**. To show a different app, start the Mirror again and pick
-the other app.
+> **FS means Full Screen.** An icon **with FS** fills the whole car screen. An icon **without FS** opens beside
+> your map. The car cuts long names short (*FS ZStream Ph…*), so the colour is the easiest way to tell them apart.
+
+**Not sure which one to use?**
+
+- Video **and** Waze together: **ZStream Phone** (yellow).
+- A big picture, no map: **FS ZStream Phone** (green).
+- You don't want your messages and notifications to show in the car: **ZStream Mirror** (orange or purple).
+
+| | Whole phone (yellow, green) | One app (orange, purple) |
+|---|---|---|
+| Choose an app on the phone first | No | Yes, each time sharing starts |
+| Change to another app | Any time, from the car screen | Start sharing again |
+| You open another app on the phone | The car shows that app | The car shows a message until you go back |
+| Notifications and messages | **Can be seen in the car** | Not shown |
 
 ## ⚠️ Safety first
 
@@ -49,8 +64,10 @@ driving. That is a safety feature, so don't try to get around it. Always follow 
   9. [Switch Play Protect and Auto Blocker back on](#9-switch-play-protect-and-auto-blocker-back-on)
   10. [Give ZStream its permissions](#10-give-zstream-its-permissions)
   11. [Set up Android Auto](#11-set-up-android-auto)
-- **[Use it in the car](#use-it-in-the-car)**: [start a mirror](#start-a-mirror) ·
-  [the buttons](#the-buttons-on-the-car-screen) · [switch app](#switch-to-another-app) · [stop](#stop) · [tips](#tips)
+- **[Use it in the car](#use-it-in-the-car)**: [before you start](#before-you-start) ·
+  [beside Waze](#beside-waze-or-google-maps) · [full screen](#full-screen) ·
+  [choose the app](#choose-the-app-to-share-zstream-mirror-only) · [the buttons](#the-buttons-on-the-car-screen) ·
+  [switch app](#switch-to-another-app) · [stop](#stop) · [tips](#tips)
 - **[Updating](#updating)**
 - **[Troubleshooting](#troubleshooting)**
 - **[About ZStream](#about-zstream)**: changes, building, credits
@@ -84,7 +101,7 @@ On the phone, ZStream's app name is **ZStream Auto**. Look for that name in Sett
 
 1. On your phone, open this link in Chrome:
    **https://github.com/lelelolo/ZStream/releases/latest**
-2. Scroll down to **Assets** and tap **`ZStream-…-arm64.apk`**, for example `ZStream-2.0.3-zs1-arm64.apk`.
+2. Scroll down to **Assets** and tap **`ZStream-…-arm64.apk`**, for example `ZStream-2.0.3-zs6-arm64.apk`.
 3. If Chrome warns that *"this type of file can harm your device"*, tap **Download anyway**.
    The file goes into your phone's **Downloads** folder.
 
@@ -204,8 +221,8 @@ Play Protect may warn you about ZStream later, because it doesn't know the app. 
 
 ### 10. Give ZStream its permissions
 
-ZStream needs four permissions to mirror your phone to the car. Do this now, at home. If you skip it, the
-phone opens these pages one by one the first time you start a Mirror in the car.
+ZStream needs four permissions to show your phone in the car. Do this now, at home. If you skip it, the
+phone opens these pages one by one the first time you open a ZStream icon in the car.
 
 #### 10a. Allow restricted settings (needed for Accessibility)
 
@@ -225,7 +242,7 @@ it doesn't, go straight to [10b](#10b-accessibility).
 
 #### 10b. Accessibility
 
-ZStream uses Accessibility to tap the **Start now** button for you when you start a Mirror, and to send
+ZStream uses Accessibility to answer Android's "share your screen?" question for you, and to send
 your taps on the car screen to the phone. That includes the Home and Back buttons.
 
 1. **Settings** › **Accessibility** › **Installed apps** (other phones: **Downloaded apps**) ›
@@ -239,8 +256,8 @@ your taps on the car screen to the phone. That includes the Home and Back button
 
    ![Allow full control](docs/images/install-10b-accessibility-allow.png)
 
-> Android may switch this off again after you update ZStream, or after ZStream is force-stopped. If the
-> mirror doesn't start, check this setting first.
+> Android may switch this off again after you update ZStream, or after ZStream is force-stopped. If ZStream
+> doesn't start in the car, check this setting first.
 
 #### 10c. Appear on top
 
@@ -251,8 +268,8 @@ Other phones call this *Display over other apps*.
 
 #### 10d. Change system settings
 
-ZStream turns the phone sideways while mirroring, so the car gets a wide picture. It puts the setting back
-when you stop.
+While you use ZStream in the car, it turns the phone sideways for a wide picture and makes the phone's screen
+darker. It puts both back when you stop.
 
 **Settings** › **Apps** › **ZStream Auto** › **Change system settings** › **on**.
 Other phones call this *Modify system settings*.
@@ -266,12 +283,13 @@ Other phones call this *Modify system settings*.
 1. Open **Settings** › **Connected devices** › **Android Auto**.
    On other phones, search Settings for *Android Auto*.
 2. Tap **Customise Launcher**.
-3. Tick **FS ZStream Mirror**, **ZStream Auto** and **ZStream Mirror**.
+3. Tick the five ZStream icons: **ZStream Phone**, **FS ZStream Phone**, **ZStream Mirror**,
+   **FS ZStream Mirror** and **ZStream Auto**. (**FS** means full screen.)
    You can drag them higher in the list so they come first in the car.
 
    ![ZStream icons in Customise Launcher](docs/images/install-11a-aa-launcher.png)
 
-If the three ZStream icons are in this list, **everything is installed correctly**. 🎉
+If the ZStream icons are in this list, **everything is installed correctly**. 🎉
 
 #### 11b. Only if the icons are missing: Unknown sources
 
@@ -299,77 +317,115 @@ Still missing? Check [step 8](#8-check-that-it-worked), then see [Troubleshootin
 
 ## Use it in the car
 
-### Start a mirror
+### Before you start
 
 1. Connect your phone to the car as usual, so Android Auto starts.
-2. **Unlock your phone.** Android Auto can't start a mirror while the phone is locked.
-3. On the car screen, open the Android Auto app list and tap **ZStream Mirror** (orange icon, shows next to
-   your map) or **FS ZStream Mirror** (full screen).
+2. **Unlock your phone.** ZStream can't start sharing while the phone is locked.
+3. Open the Android Auto app list on the car screen with the button at the end of the side bar ①. These are the
+   ZStream icons ②:
 
    ![ZStream icons on the car screen](docs/images/using-01-car-icons.png)
 
-   *The map in these pictures is a made-up placeholder, and other apps are hidden.*
+   *In the pictures, the map is a made-up placeholder, other apps are hidden, and the ZStream icons are placed next
+   to each other. In your car, they can be in different places in the list.*
 
-4. On the **phone**, Android shows **Choose app to share**. Tap the app you want on the car screen,
-   for example YouTube.
-   - Some phones first ask whether to share **one app** or the **entire screen**. If ZStream's
-     Accessibility permission is on, ZStream answers that question for you.
+Remember: **FS = Full Screen**. No FS = beside your map.
+
+> The very first time, the phone may open the permission pages from
+> [step 10](#10-give-zstream-its-permissions) one by one. Turn each one on, then go back.
+
+### Beside Waze or Google Maps
+
+Use an icon **without FS**: **ZStream Phone** (yellow) or **ZStream Mirror** (orange).
+
+1. On the car screen, open **Waze** (or Google Maps) **first**.
+2. Press the button at the end of the side bar to open the app list. If your map and your music player appear
+   side by side instead, press the button once more.
+3. Tap **ZStream Phone** (yellow). It opens next to Waze.
+
+   ![ZStream Phone beside the map](docs/images/using-06-beside-map.png)
+
+4. The car shows ZStream's own list of apps. Tap the one you want, for example YouTube. Tap **+** to add more
+   apps to this list.
+
+   With **ZStream Mirror** (orange), choose the app on the phone instead: see
+   [Choose the app to share](#choose-the-app-to-share-zstream-mirror-only).
+
+**To make Waze bigger**, tap Waze in the side bar. **To get your video back**, tap the same ZStream icon in the side
+bar, or open it from the app list again. It carries on without asking you anything.
+
+### Full screen
+
+Use an icon **with FS**: **FS ZStream Phone** (green) or **FS ZStream Mirror** (purple).
+
+1. Open the app list on the car screen and tap **FS ZStream Phone** (green). It fills the screen.
+
+   ![FS ZStream Phone in full screen](docs/images/using-07-full-screen.png)
+
+2. The car shows ZStream's own list of apps. Tap the one you want.
+
+   With **FS ZStream Mirror** (purple), choose the app on the phone instead: see
+   [Choose the app to share](#choose-the-app-to-share-zstream-mirror-only).
+
+> **An FS icon can't sit beside Waze or Google Maps.** Android Auto only lets navigation apps use the full
+> screen, so the FS icons count as navigation apps, and Android Auto shows only one navigation app at a time.
+> If you switch an FS icon to split screen, you get your music player (for example VLC or Spotify) beside it,
+> not Waze. Tap the FS icon in the side bar to go back to full screen. For Waze and video together, use an icon
+> without FS.
+
+### Choose the app to share (ZStream Mirror only)
+
+The whole-phone icons skip this step.
+
+1. On the **phone**, Android shows **Choose app to share**. Tap the app you want in the car, for example YouTube.
    - If nothing appears on the phone, check that it is unlocked and the screen is on.
-   - ⚠️ **Don't close this list without picking an app** (for example with the Back button). ZStream
-     can't show it again until Android Auto reconnects. If it happens, see
-     [Troubleshooting](#troubleshooting).
+   - If you close this list by mistake, tap the ZStream picture on the car screen, and the list opens again.
 
    ![Share screen question on the phone](docs/images/using-02-share-question.png)
 
    *The open-app previews in this picture are mock-ups.*
 
-5. The phone turns sideways and the app appears on the car screen. Now you can control it from the car's
-   touch screen.
-   - If the car screen stays **black**, look at the phone. ZStream may have opened its own list of apps
-     on top. Tap your app in that list (for example YouTube), and it appears in the car.
+2. The phone turns sideways and the app appears on the car screen.
 
-> ⚠️ **Keep the shared app open on the phone.** Android only sends the picture while the app is visible on the
-> phone. If you minimise it, go to the home screen or open another app over it, the picture in the car
-> **freezes**. Open the app on the phone again and the picture continues. This is how Android's single-app
-> sharing works. It isn't a fault in your car or phone.
-
-> The very first time, the phone may open the permission pages from
-> [step 10](#10-give-zstream-its-permissions) one by one. Turn each one on, then go back.
+> **Keep the shared app open on the phone.** Android only sends the picture while that app is showing on the
+> phone. If you open something else, the car shows **"The app is hidden on the phone. Tap here to bring it
+> back."** Tap the message, and the app comes back.
 
 ### The buttons on the car screen
 
-In **ZStream Mirror**, tap an empty (black) part of the car screen to show the buttons. They hide again
-after 5 seconds.
+Tap the ZStream picture once to show the buttons, then tap the button you want. They hide again after a few
+seconds. If there is a black area around the picture, tap there, so you don't press anything in your app.
 
 ![Fill/Fit, Home and Back buttons](docs/images/using-03-toolbar.png)
 
 | Button | What it does |
 |---|---|
-| ① **Fill / Fit** | **Fill** zooms in so the picture fills the space, and the left and right edges are cut off. **Fit** shows the whole phone picture, with black bars. ZStream remembers your choice. |
-| ② **Home** | Opens ZStream's list of apps on the phone. Press it again, or hold it, for the phone's home screen. ⚠️ Both cover the app you shared, so the car picture freezes until you open that app on the phone again. |
-| ③ **Back** | Same as the phone's back button. Use this one to move around in the app. On the app's first page, Back can close the app, and then the picture freezes too. |
+| ① **Fill / Fit** | **Fit** shows the whole phone picture, with black bars. **Fill** makes it bigger, so a normal (16:9) video reaches both sides without being cut off. Phone screens are wider than a video, so the outer left and right edges of the phone picture are cut off. ZStream remembers your choice for each icon. |
+| ② **Home** | Opens ZStream's list of apps on the phone. Press it again for the phone's home screen. With **ZStream Mirror**, both hide the app you shared, and the car shows the "app is hidden" message. |
+| ③ **Back** | Same as the phone's back button. |
 
 ### Switch to another app
 
-ZStream mirrors **one app at a time**. To show a different app:
-
-1. On the **phone**, stop the current share. Pull down the notification panel and tap **Stop** on the
-   screen-sharing notice, or tap the sharing icon in the status bar.
-2. On the **car screen**, tap another Android Auto icon (for example your map), then tap **ZStream Mirror**
-   again.
-3. Pick the new app on the phone.
+- **ZStream Phone** (yellow, green): press **Home** ②, then tap the other app.
+- **ZStream Mirror** (orange, purple) shows **one app at a time**. To choose again: on the car screen, open a
+  **ZStream Phone** icon, then open **ZStream Mirror** again. The phone asks which app to share.
 
 ### Stop
 
-Unplug the phone. To stop without unplugging, tap **Stop** on the phone's screen-sharing notice.
-When sharing stops, ZStream puts the phone's screen rotation back to how it was.
+Unplug the phone. To stop without unplugging, pull down the notification panel on the phone and tap **Stop** on
+the screen-sharing notice. When sharing stops, ZStream puts the phone's rotation and brightness back to how
+they were.
 
 ### Tips
 
-- **Keep the phone unlocked** when you start a mirror. Once it is running, ZStream keeps the screen awake.
+- **The phone's screen goes very dark** while it is in use in the car. That is normal: ZStream turns the
+  brightness down and keeps the screen on. Don't lock the phone, because that can stop the sharing.
+- **Private messages:** with the whole-phone icons, everybody in the car can see what comes in on your phone.
+  Turn on *Do not disturb* first, or use **ZStream Mirror**.
 - **Samsung Flow / Link to Windows:** close them before you start. They take over screen sharing, and the car
   screen goes black.
 - **Mobile data:** streaming video uses your phone's mobile data.
+- **Android 13 or older:** Android can't share a single app there, so all four icons show the whole phone.
 
 ---
 
@@ -380,7 +436,7 @@ once a day). The message looks like this:
 
 > **Update**
 >
-> ZStream v2.0.4-zs2 is available.
+> ZStream v2.0.4-zs7 is available.
 >
 > Tap OK to open the download page. Install the new APK with KingInstaller, the same way as the first time,
 > so Android Auto keeps showing ZStream.
@@ -396,6 +452,8 @@ once a day). The message looks like this:
 5. Switch Play Protect and Auto Blocker back on.
 6. **Check Accessibility:** after an update Android sometimes turns ZStream's Accessibility off. Open
    **Settings** › **Accessibility** › **Installed apps** › **ZStream Auto** and turn it on again if needed.
+7. **Look for new icons:** a new version can add icons. If one is missing in the car, tick it in
+   **Customise Launcher** ([step 11a](#11a-show-the-zstream-icons-in-the-car)).
 
 > **Important:** always update with **KingInstaller**. If you tap the APK and install it with Android's normal
 > installer, Android Auto stops showing ZStream. If that happens, install the same APK again with KingInstaller.
@@ -407,25 +465,45 @@ phone › **Settings** › **Other** › switch off **Check for updates on start
 
 ## Troubleshooting
 
+**I opened ZStream next to my map, but I see my music player instead of Waze**
+- You opened an icon **with FS** (full screen). These can't sit beside Waze or Google Maps. Open Waze first, then
+  **ZStream Phone** (yellow) or **ZStream Mirror** (orange). See [Beside Waze or Google Maps](#beside-waze-or-google-maps).
+
+**I tapped Waze, but it only fills part of the screen**
+- Tap Waze in the side bar **once more**. The first tap opens it, the second tap makes it full screen.
+
+**The left and right edges of my phone are cut off**
+- **Fill** is on. Tap the picture, then tap **Fill / Fit** ① to change to **Fit**. See
+  [the buttons](#the-buttons-on-the-car-screen).
+
+**The car says "The app is hidden on the phone. Tap here to bring it back."**
+- You are using **ZStream Mirror**, and something else is open on the phone. Tap the message on the car screen,
+  or open the app on the phone again. The whole-phone icons don't have this limit.
+
 **I closed "Choose app to share" by mistake, or the car says "Screen capture request rejected"**
-- ZStream can't show the list again on the same connection.
-- Fastest fix: disconnect Android Auto and connect again. Unplug the phone's cable and plug it back in
-  (wireless Android Auto: turn the phone's Bluetooth off and on). Then tap **ZStream Mirror** again, and
-  the list comes back.
-- Don't force-stop ZStream to fix this. See the next item.
+- Tap the ZStream picture on the **car screen**. The list opens on the phone again.
+- If it doesn't, disconnect Android Auto and connect again. Unplug the phone's cable and plug it back in (wireless
+  Android Auto: turn the phone's Bluetooth off and on). Then open the ZStream icon again.
+- Don't force-stop ZStream to fix this. That can switch its Accessibility off.
 
-**The picture in the car freezes**
-- The app you shared was minimised or covered on the phone. Open it on the phone again (recent apps button, then
-  tap the app), and the picture continues. See [Keep the shared app open](#start-a-mirror).
-- Don't lock the phone while mirroring. Locking it can stop the sharing. If that happens, unlock the phone and
-  start the Mirror again.
+**The picture is small, in one part of a black screen**
+- This can happen when you go from one FS icon straight to the other. Tap the car screen once, and the picture gets
+  its full size.
 
-**The mirror doesn't start, or taps on the car screen do nothing**
+**The car says "App content hidden from screen share for security"**
+- Android hides private pages, such as phone settings or banking apps, from screen sharing. Open another app, and
+  the picture comes back.
+
+**The picture in the car stops**
+- Don't lock the phone while ZStream is in use. Locking it can stop the sharing. Unlock the phone, then open the
+  ZStream icon again.
+
+**ZStream doesn't start, or taps on the car screen do nothing**
 - Check that ZStream Auto's **Accessibility** is still on. Android can switch it off after an update, or
   after ZStream is force-stopped (**Settings** › **Apps** › **ZStream Auto** › **Force stop**). Turn it
   back on ([step 10b](#10b-accessibility)).
-- Then disconnect Android Auto, connect again, and start the Mirror again.
-- Make sure the phone is unlocked when you start the Mirror.
+- Then disconnect Android Auto, connect again, and open the ZStream icon again.
+- Make sure the phone is unlocked when you start.
 
 **The ZStream icons aren't in Android Auto (Customise Launcher)**
 - ZStream must be installed with KingInstaller. Check [step 8](#8-check-that-it-worked):
@@ -447,9 +525,9 @@ phone › **Settings** › **Other** › switch off **Check for updates on start
 **The car screen is black**
 - Look at the phone. If it shows ZStream's list of apps, tap the app you shared.
 - Close Samsung Flow / Link to Windows, if they are running.
-- If you used **ZStream Auto**: it is experimental and can show a black screen on some cars. Use
-  **ZStream Mirror** instead.
-- Start the Mirror again.
+- If you used **ZStream Auto** (blue): it is experimental and can show a black screen on some cars. Use
+  **ZStream Phone** instead.
+- Open the ZStream icon again.
 
 **The share question isn't answered automatically**
 - ZStream's Accessibility permission is off, which often happens after an update or a force stop. Turn it back on
@@ -472,8 +550,10 @@ version and car you have.
 ### What ZStream changes compared with Fermata
 
 - Its own package name (`me.aap.fermata.auto.ZStream`), so it installs **next to** Fermata instead of replacing it.
-- Mirror: a **Fill / Fit** button, so the phone picture can fill the car screen without black bars.
-- Mirror: messages such as "Unlock your phone…" stay inside the visible part of the screen.
+- Two **whole-phone** icons next to Fermata's one-app icons: one for beside Waze, one for full screen.
+- A **Fill / Fit** button, so a video can use the full width of the car screen.
+- In split screen, the full-screen icons use only the part of the screen that you can see.
+- A message, instead of a frozen picture, when the shared app is hidden on the phone. One tap brings the app back.
 - The update notice points at this repository and only opens the download page.
 - This beginner guide for installing with KingInstaller, so Android Auto shows the app.
 

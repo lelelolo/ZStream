@@ -85,6 +85,32 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name="me.aap.fermata.auto.MirrorServicePhone"
+            android:exported="true"
+            android:icon="@drawable/mirror_phone"
+            android:label="@string/mirror_phone_service_name"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="me.aap.fermata.auto.MirrorServicePhoneSplit"
+            android:exported="true"
+            android:icon="@drawable/mirror_phone_split"
+            android:label="@string/mirror_phone_split_service_name"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="com.google.android.gms.car.category.CATEGORY_PROJECTION" />
+                <category android:name="com.google.android.gms.car.category.CATEGORY_PROJECTION_OEM" />
+            </intent-filter>
+        </service>
+
         <activity
             android:name="me.aap.fermata.auto.ProjectionActivity"
             android:excludeFromRecents="true"

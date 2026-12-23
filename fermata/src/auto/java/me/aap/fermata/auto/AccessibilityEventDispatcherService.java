@@ -61,6 +61,26 @@ public class AccessibilityEventDispatcherService extends AccessibilityService {
 		clickOnButton = text;
 	}
 
+	/**
+	 * Returns the package name of the app on the phone screen, or null if it's unknown or there are
+	 * several apps on the screen.
+	 */
+	@Nullable
+	static String getForegroundApp() {
+		var ds = instance;
+		if (ds == null) return null;
+		String pkg = null;
+		for (var w : ds.getWindows()) {
+			if (w.getType() != TYPE_APPLICATION) continue;
+			var root = w.getRoot();
+			if ((root == null) || (root.getPackageName() == null)) continue;
+			var p = root.getPackageName().toString();
+			if ((pkg != null) && !pkg.equals(p)) return null;
+			pkg = p;
+		}
+		return pkg;
+	}
+
 	static boolean dispatchBack() {
 		var ds = instance;
 		return (ds != null) && ds.performGlobalAction(GLOBAL_ACTION_BACK);

@@ -8,6 +8,10 @@
     <string name="mirror_service_name_debug" translatable="false">Debug ZStream Mirror</string>
     <string name="mirror_fs_service_name_release" translatable="false">FS ZStream Mirror</string>
     <string name="mirror_fs_service_name_debug" translatable="false">Debug FS ZStream Mirror</string>
+    <string name="mirror_phone_service_name_release" translatable="false">FS ZStream Phone</string>
+    <string name="mirror_phone_service_name_debug" translatable="false">Debug FS ZStream Phone</string>
+    <string name="mirror_phone_split_service_name_release" translatable="false">ZStream Phone</string>
+    <string name="mirror_phone_split_service_name_debug" translatable="false">Debug ZStream Phone</string>
     <string name="media_service_name_mobile_release" translatable="false">@string/app_name_mobile_release</string>
     <string name="media_service_name_auto_release" translatable="false">ZStream Media Service</string>
     <string name="media_service_name_mobile_debug" translatable="false">@string/app_name_mobile_debug</string>
@@ -377,7 +381,8 @@
     <string name="open_log">Open log file</string>
     <string name="unlock_phone_and_grant">Unlock the phone and grant the requested permissions.</string>
     <string name="screen_capture_rejected">Screen capture request rejected.</string>
-    <string name="accessibility_dsc">The accessibility service is used by Fermata Mirror to simulate touch screen events.</string>
+    <string name="mirror_app_hidden">The app is hidden on the phone. Tap here to bring it back.</string>
+    <string name="accessibility_dsc">The accessibility service is used by ZStream Mirror to simulate touch screen events.</string>
     <string name="media_projection_action_text">Start now</string>
 
     <string name="about">About</string>

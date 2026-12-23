@@ -9,6 +9,7 @@ import static me.aap.utils.function.ResultConsumer.Cancel.isCancellation;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.database.ContentObserver;
+import android.media.projection.MediaProjectionConfig;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
@@ -25,15 +26,17 @@ import me.aap.utils.ui.activity.AppActivity;
 
 public class ProjectionActivity extends ActivityBase {
 	private static Promise<Intent> promise;
-	private static boolean starting;
+	// The request that is being shown to the user
+	private static Promise<Intent> shown;
+	private static boolean wholePhone;
 
-	static FutureSupplier<Intent> start() {
+	static FutureSupplier<Intent> start(boolean wholePhone) {
 		if (promise != null) promise.cancel();
+		ProjectionActivity.wholePhone = wholePhone;
 		var p = promise = new Promise<>();
 		p.thenRun(() -> {
 			if (promise != p) return;
 			promise = null;
-			starting = false;
 		});
 		try {
 			var app = FermataApplication.get();
@@ -50,26 +53,37 @@ public class ProjectionActivity extends ActivityBase {
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
-		if (promise != null) promise.cancel();
+		// Not a newer request that will be shown by another instance
+		if ((promise != null) && (promise == shown)) promise.cancel();
 	}
 
 	@Override
 	protected void onStart() {
 		super.onStart();
-		if (starting) return;
+		showRequest();
+	}
+
+	private void showRequest() {
 		var p = promise;
 		if (p == null) {
 			finish();
 			return;
 		}
-		starting = true;
+		if (p == shown) return;
+		shown = p;
 		checkOverlayPermission().thenIgnoreResult(this::checkWriteSettingsPermission)
 				.thenIgnoreResult(this::checkAccessibilityPermission)
 				.thenIgnoreResult(this::requestRootPermission)
 				.thenIgnoreResult(this::requestScreenCapturePermission).onCompletion((i, err) -> {
-					AccessibilityEventDispatcherService.autoClickOnButton(null);
-					if (promise != p) return;
-					starting = false;
+					// A newer request may be using it already
+					if ((promise == null) || (promise == p))
+						AccessibilityEventDispatcherService.autoClickOnButton(null);
+					if (promise != p) {
+						// Replaced while its dialog was open. Android closes the dialog and this activity,
+						// which is still started, has to show the new request.
+						if (!isFinishing() && !isDestroyed()) showRequest();
+						return;
+					}
 					finish();
 					if (err != null) {
 						if (!isCancellation(err)) Log.i(err, "Screen capture request failed");
@@ -141,6 +155,10 @@ public class ProjectionActivity extends ActivityBase {
 		AccessibilityEventDispatcherService.autoClickOnButton(
 				getString(R.string.media_projection_action_text));
 		var mm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+		if (wholePhone && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)) {
+			return startActivityForResult(() -> mm.createScreenCaptureIntent(
+					MediaProjectionConfig.createConfigForDefaultDisplay()));
+		}
 		return startActivityForResult(mm::createScreenCaptureIntent);
 	}
 

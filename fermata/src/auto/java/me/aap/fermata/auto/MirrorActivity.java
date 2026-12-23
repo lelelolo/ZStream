@@ -13,10 +13,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Point;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.MotionEvent;
-import android.view.SurfaceHolder;
-import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -34,35 +31,41 @@ import com.google.android.apps.auto.sdk.CarActivity;
 
 import me.aap.fermata.FermataApplication;
 import me.aap.fermata.R;
+import me.aap.fermata.auto.MirrorView.Zoom;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
 import me.aap.utils.concurrent.ReschedulableTask;
 
 /**
  * @author Andrey Pavlenko
  */
-public class MirrorActivity extends CarActivity implements SurfaceHolder.Callback {
-	private static final String PREF_ZOOM_FILL = "MIRROR_ZOOM_FILL";
+public class MirrorActivity extends CarActivity implements MirrorView.Listener {
 	private MirrorDisplay md;
-	private SurfaceContainer sc;
-	private FrameLayout container;
+	private MirrorView view;
+
+	/** Share the whole phone screen instead of a single app. */
+	boolean isWholePhone() {
+		return false;
+	}
 
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		md = MirrorDisplay.get();
 		MainActivityDelegate.setTheme(this, true);
-		var s = new SurfaceView(this);
-		var tb = new ToolBar(this, this::toggleZoomFill);
-		var v = new FrameLayout(this) {
+		var zoom = isWholePhone() ? Zoom.WHOLE_PHONE_SPLIT : Zoom.SPLIT;
+		var tb = new ToolBar(this, zoom, () -> {
+			zoom.toggle();
+			view.requestLayout();
+		});
+		view = new MirrorView(this, zoom, this) {
 			@SuppressLint("ClickableViewAccessibility")
 			@Override
 			public boolean onTouchEvent(MotionEvent e) {
-				if (sc != null) md.setSurface(sc);
+				mirror();
 				tb.show();
-				// The mirror maps touches from surface coordinates. When zoomed to fill,
-				// the surface is larger than this view and starts at a negative offset.
-				float dx = -s.getLeft();
-				float dy = -s.getTop();
+				// The mirror maps touches from surface coordinates
+				float dx = -getSurfaceX();
+				float dy = -getSurfaceY();
 				e.offsetLocation(dx, dy);
 				try {
 					return md.motionEvent(e);
@@ -70,23 +73,10 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 					e.offsetLocation(-dx, -dy);
 				}
 			}
-
-			@Override
-			protected void onMeasure(int widthSpec, int heightSpec) {
-				super.onMeasure(widthSpec, heightSpec);
-				var size = surfaceSize(getMeasuredWidth(), getMeasuredHeight());
-				s.measure(MeasureSpec.makeMeasureSpec(size.x, MeasureSpec.EXACTLY),
-						MeasureSpec.makeMeasureSpec(size.y, MeasureSpec.EXACTLY));
-			}
 		};
-		// Centred, so a surface larger than the car area is cropped evenly on both sides.
-		s.setLayoutParams(new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.CENTER));
-		s.getHolder().addCallback(this);
-		v.addView(s);
-		v.addView(tb);
-		v.setLayoutParams(new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
-		container = v;
-		setContentView(v);
+		view.addView(tb);
+		view.setLayoutParams(new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
+		setContentView(view);
 	}
 
 	@Override
@@ -99,70 +89,28 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 	@Override
 	public void onResume() {
 		super.onResume();
-		if (sc != null) md.setSurface(sc);
+		mirror();
 	}
 
 	@Override
 	public void onPause() {
 		super.onPause();
-		if (MirrorServiceFS.sc != null) md.setSurface(MirrorServiceFS.sc);
+		MirrorServiceFS.mirrorActive();
 	}
 
-	private static boolean isZoomFill() {
-		return FermataApplication.get().getDefaultSharedPreferences()
-				.getBoolean(PREF_ZOOM_FILL, true);
-	}
-
-	private void toggleZoomFill() {
-		FermataApplication.get().getDefaultSharedPreferences().edit()
-				.putBoolean(PREF_ZOOM_FILL, !isZoomFill()).apply();
-		if (container != null) container.requestLayout();
-	}
-
-	/**
-	 * Size of the mirror surface for a car area of w x h.
-	 * Fit: the area itself, so the system letterboxes the phone image inside it.
-	 * Fill: the smallest rectangle with the phone's aspect ratio that covers the area, so the
-	 * image fills it edge to edge and the excess is cropped.
-	 */
-	private static Point surfaceSize(int w, int h) {
-		var size = new Point(w, h);
-		if ((w <= 0) || (h <= 0) || !isZoomFill()) return size;
-		var wm = (WindowManager) FermataApplication.get().getSystemService(WINDOW_SERVICE);
-		var real = new Point();
-		wm.getDefaultDisplay().getRealSize(real);
-		float lng = Math.max(real.x, real.y);
-		float shrt = Math.min(real.x, real.y);
-		if (shrt <= 0) return size;
-		// The phone is mirrored in landscape when the car area is wider than tall
-		// (see MirrorDisplay.started), so cover the area at that orientation's aspect ratio.
-		float aspect = (w > h) ? lng / shrt : shrt / lng;
-		if (w < h * aspect) size.x = Math.round(h * aspect);
-		else size.y = Math.round(w / aspect);
-		return size;
+	private void mirror() {
+		var sc = view.getSurface();
+		if (sc != null) md.setSurface(sc, isWholePhone(), view.isLandscape());
 	}
 
 	@Override
-	public void surfaceCreated(@NonNull SurfaceHolder h) {
-		var r = h.getSurfaceFrame();
-		sc = new SurfaceContainer(h.getSurface(), r.width(), r.height(),
-				getResources().getDisplayMetrics().densityDpi);
-		md.setSurface(sc);
+	public void onMirrorSurfaceChanged(@NonNull SurfaceContainer sc) {
+		if (md != null) mirror();
 	}
 
 	@Override
-	public void surfaceChanged(@NonNull SurfaceHolder h, int format, int width, int height) {
-		sc = new SurfaceContainer(h.getSurface(), width, height,
-				getResources().getDisplayMetrics().densityDpi);
-		md.setSurface(sc);
-	}
-
-	@Override
-	public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
-		if (sc != null) {
-			if (md != null) md.releaseSurface(sc);
-			sc = null;
-		}
+	public void onMirrorSurfaceDestroyed(@NonNull SurfaceContainer sc) {
+		if (md != null) md.releaseSurface(sc);
 	}
 
 	static void onHomeButtonClick() {
@@ -222,14 +170,16 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 		private final int iconSize;
 		private long downTime;
 		private float downX, downY;
+		private final Zoom zoom;
 		private final Runnable onToggleZoom;
 		private final ImageView zoomButton;
 		private View downButton;
 		private boolean moving;
 
 
-		ToolBar(Context ctx, Runnable onToggleZoom) {
+		ToolBar(Context ctx, Zoom zoom, Runnable onToggleZoom) {
 			super(ctx);
+			this.zoom = zoom;
 			var pad = toPx(ctx, 5);
 			var dm = ctx.getResources().getDisplayMetrics();
 			minX = pad;
@@ -239,7 +189,7 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 			iconSize = (int) Math.max(Math.min(dm.widthPixels, dm.heightPixels) / 8f, toPx(ctx, 20));
 			setLayoutParams(new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
 			this.onToggleZoom = onToggleZoom;
-			var icons = new int[]{zoomIcon(), R.drawable.home, R.drawable.back};
+			var icons = new int[]{zoom.getIcon(), R.drawable.home, R.drawable.back};
 			setX(dm.widthPixels - iconSize * icons.length - pad);
 			setY(pad);
 
@@ -333,12 +283,7 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 
 		private void toggleZoom() {
 			onToggleZoom.run();
-			zoomButton.setImageResource(zoomIcon());
-		}
-
-		/** The icon shows what a tap will do. */
-		private static int zoomIcon() {
-			return isZoomFill() ? R.drawable.mirror_zoom_fit : R.drawable.mirror_zoom_fill;
+			zoomButton.setImageResource(zoom.getIcon());
 		}
 	}
 }

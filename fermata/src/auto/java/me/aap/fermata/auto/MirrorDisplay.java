@@ -40,6 +40,7 @@ import android.graphics.Typeface;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
 import android.media.AudioManager;
+import android.media.ImageReader;
 import android.media.projection.MediaProjection;
 import android.os.Build;
 import android.os.Build.VERSION_CODES;
@@ -91,6 +92,9 @@ public class MirrorDisplay {
 	private int brightness = -1;
 	private int refCounter;
 	private FutureSupplier<Session> session = Completed.cancelled();
+	// What the current or the next session shares: the whole phone screen or a single app.
+	private boolean wholePhone;
+	private boolean landscape;
 	private SurfaceContainer sc;
 	private Overlay overlay;
 	private Metrics lMetrics;
@@ -133,16 +137,28 @@ public class MirrorDisplay {
 		if (--refCounter == 0) cleanUp();
 	}
 
-	public void setSurface(@NonNull SurfaceContainer sc) {
+	/**
+	 * @param wholePhone share the whole phone screen instead of a single app
+	 * @param landscape  mirror the phone in landscape
+	 */
+	public void setSurface(@NonNull SurfaceContainer sc, boolean wholePhone, boolean landscape) {
 		var oldSc = this.sc;
 		if (oldSc == sc) return;
 		this.sc = sc;
+		this.landscape = landscape;
+		if (this.wholePhone != wholePhone) {
+			this.wholePhone = wholePhone;
+			// Android 14+ asks what to share for each session, so changing it needs a new session.
+			// Older versions always share the whole screen.
+			if (SDK_INT >= VERSION_CODES.UPSIDE_DOWN_CAKE) {
+				noSession();
+				ProjectionService.stop();
+			}
+		}
 		lMetrics = pMetrics = null;
 		if (session.isDoneNotFailed()) {
 			try {
-				var vd = this.session.getOrThrow().vd;
-				vd.setSurface(sc.getSurface());
-				vd.resize(sc.getWidth(), sc.getHeight(), sc.getDpi());
+				this.session.getOrThrow().attach(sc);
 				started();
 			} catch (Throwable err) {
 				Log.d(err);
@@ -152,7 +168,9 @@ public class MirrorDisplay {
 		} else {
 			createSession();
 		}
-		if (oldSc != null) drawMsg(oldSc, R.string.app_name);
+		// The same surface when only its size has changed
+		if ((oldSc != null) && (oldSc.getSurface() != sc.getSurface()))
+			drawMsg(oldSc, R.string.app_name);
 	}
 
 	public void releaseSurface(@NonNull SurfaceContainer sc) {
@@ -165,11 +183,13 @@ public class MirrorDisplay {
 	}
 
 	public void tap(float x, float y) {
+		if (showHiddenApp(true)) return;
 		var d = translate(x, y);
 		if (d != null) d.tap(dx, dy);
 	}
 
 	public void scale(float x, float y, boolean zoomIn) {
+		if (showHiddenApp(false)) return;
 		var d = translate(x, y);
 		Log.d(d);
 		if (d != null) d.scale(dx, dy, zoomIn ? scaleDiff : -scaleDiff);
@@ -180,6 +200,7 @@ public class MirrorDisplay {
 	public boolean motionEvent(MotionEvent e) {
 		EventDispatcher d;
 		var action = e.getAction();
+		if (showHiddenApp(action == MotionEvent.ACTION_UP)) return true;
 		if (action == MotionEvent.ACTION_DOWN) downTime = uptimeMillis();
 		var cnt = e.getPointerCount();
 		if (cnt == 1) {
@@ -217,8 +238,23 @@ public class MirrorDisplay {
 	}
 
 	public boolean motionEvent(long downTime, long eventTime, int action, float x, float y) {
+		if (showHiddenApp(false)) return true;
 		var d = translate(x, y);
 		return (d != null) && d.motionEvent(downTime, eventTime, action, dx, dy);
+	}
+
+	/**
+	 * While the shared app is hidden on the phone, the car shows a message instead of the picture,
+	 * so touches must not go to whatever is open on the phone. A tap brings the app back.
+	 *
+	 * @return true if the shared app is hidden and the touch has been handled
+	 */
+	private boolean showHiddenApp(boolean tap) {
+		if (!session.isDoneNotFailed()) return false;
+		var s = session.getOrThrow();
+		if (!s.hidden) return false;
+		if (tap) s.showApp();
+		return true;
 	}
 
 	public static void disableAccelRotation() {
@@ -282,7 +318,7 @@ public class MirrorDisplay {
 	private void started() {
 		if (sc == null) return;
 		var app = FermataApplication.get();
-		var mode = sc.getWidth() > sc.getHeight() ? 1 : 2;
+		var mode = landscape ? 1 : 2;
 
 		if (app.isMirroringMode()) {
 			app.setMirroringMode(mode);
@@ -290,7 +326,6 @@ public class MirrorDisplay {
 		}
 
 		dimScreen(app);
-		disableAccelRotation(app);
 
 		var pmg = (PowerManager) app.getSystemService(POWER_SERVICE);
 		if (pmg != null) {
@@ -323,6 +358,8 @@ public class MirrorDisplay {
 		var amgr = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
 		if (amgr != null) AudioManagerCompat.requestAudioFocus(amgr, audioFocusReq);
 		setMirroringMode(app, mode);
+		// After the mode is set, as the rotation depends on it
+		disableAccelRotation(app);
 	}
 
 	private void cleanUp() {
@@ -380,9 +417,10 @@ public class MirrorDisplay {
 		if (session != p) return;
 		if (sc == null) noSession();
 		if (p.isDone()) return;
-		ProjectionService.start().onCompletion((mp, err) -> {
+		ProjectionService.start(wholePhone).onCompletion((mp, err) -> {
 			if (session != p) return;
-			if (sc == null) noSession();
+			// If the permission is granted after the mirror has been left, keep the session for later
+			if ((sc == null) && (mp == null)) noSession();
 			if (p.isDone()) return;
 			if (err != null) {
 				if (isCancellation(err)) {
@@ -418,10 +456,10 @@ public class MirrorDisplay {
 		if (sc != null) drawMsg(sc, msg);
 	}
 
-	private static void drawMsg(SurfaceContainer sc, @StringRes int msg) {
+	private static boolean drawMsg(SurfaceContainer sc, @StringRes int msg) {
 		try {
 			var surface = sc.getSurface();
-			if (surface == null) return;
+			if (surface == null) return false;
 			var c = surface.lockCanvas(null);
 			var w = sc.getWidth();
 			var h = sc.getHeight();
@@ -441,8 +479,10 @@ public class MirrorDisplay {
 			c.translate(w / 2f, h / 2f - sl.getHeight() / 2f);
 			sl.draw(c);
 			surface.unlockCanvasAndPost(c);
+			return true;
 		} catch (Exception err) {
 			Log.d(err, "Failed to draw message on surface");
+			return false;
 		}
 	}
 
@@ -519,6 +559,12 @@ public class MirrorDisplay {
 		final MediaProjection mp;
 		final VirtualDisplay vd;
 		final WeakReference<MirrorDisplay> mdRef;
+		// The shared app is not visible on the phone, so Android sends no picture
+		boolean hidden;
+		@Nullable
+		private String appPkg;
+		@Nullable
+		private ImageReader parking;
 
 		Session(MediaProjection mp, MirrorDisplay md) {
 			this.mp = mp;
@@ -527,8 +573,11 @@ public class MirrorDisplay {
 			var app = FermataApplication.get();
 			var name = app.getString(R.string.mirror_service_name);
 			mp.registerCallback(this, app.getHandler());
-			vd = mp.createVirtualDisplay(name, sc.getWidth(), sc.getHeight(), sc.getDpi(),
-					DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY, sc.getSurface(), null, null);
+			// Without a surface the capture is suspended until attach()
+			vd = (sc == null) ? mp.createVirtualDisplay(name, 64, 64, 160,
+					DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY, null, null, null) :
+					mp.createVirtualDisplay(name, sc.getWidth(), sc.getHeight(), sc.getDpi(),
+							DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY, sc.getSurface(), null, null);
 			if (vd == null) throw new RuntimeException("Failed to create VirtualDisplay");
 			Log.i("VirtualDisplay created");
 		}
@@ -546,6 +595,79 @@ public class MirrorDisplay {
 			mp.unregisterCallback(this);
 			vd.release();
 			mp.stop();
+			if (parking != null) parking.close();
+			parking = null;
+			hidden = false;
+		}
+
+		void attach(SurfaceContainer sc) {
+			// Android reports the visibility again as soon as the capture resumes
+			hidden = false;
+			vd.setSurface(sc.getSurface());
+			vd.resize(sc.getWidth(), sc.getHeight(), sc.getDpi());
+		}
+
+		/**
+		 * Android 14+, single app only: the shared app has been hidden or shown on the phone.
+		 */
+		@Override
+		public void onCapturedContentVisibilityChanged(boolean isVisible) {
+			Log.i("Shared content is ", isVisible ? "visible" : "hidden");
+			var md = mdRef.get();
+			if ((md == null) || md.wholePhone) return;
+			if (isVisible) {
+				rememberApp();
+				FermataApplication.get().getHandler().schedule(() -> {
+					if (!hidden) rememberApp();
+				}, 1000);
+				if (hidden && (md.sc != null)) attach(md.sc);
+				hidden = false;
+			} else if (!hidden && (md.sc != null)) {
+				hidden = true;
+				// Not setSurface(null): that suspends the capture, and Android would not report when
+				// the app becomes visible again.
+				if (parking == null) {
+					parking = ImageReader.newInstance(64, 64, PixelFormat.RGBA_8888, 2);
+					parking.setOnImageAvailableListener(r -> {
+						var img = r.acquireLatestImage();
+						if (img != null) img.close();
+					}, FermataApplication.get().getHandler());
+				}
+				vd.setSurface(parking.getSurface());
+				drawHiddenMsg(10);
+			}
+		}
+
+		// The surface can't be drawn on until the system has moved the capture away from it
+		private void drawHiddenMsg(int attempts) {
+			FermataApplication.get().getHandler().schedule(() -> {
+				var md = mdRef.get();
+				if (!hidden || (md == null) || (md.sc == null)) return;
+				if (!drawMsg(md.sc, R.string.mirror_app_hidden) && (attempts > 1))
+					drawHiddenMsg(attempts - 1);
+			}, 100);
+		}
+
+		// Android doesn't tell which app has been shared, so remember what is on the screen
+		private void rememberApp() {
+			var pkg = AccessibilityEventDispatcherService.getForegroundApp();
+			var app = FermataApplication.get();
+			if ((pkg == null) || pkg.equals(app.getPackageName())) return;
+			if (app.getPackageManager().getLaunchIntentForPackage(pkg) != null) appPkg = pkg;
+		}
+
+		void showApp() {
+			var app = FermataApplication.get();
+			var intent = (appPkg == null) ? null :
+					app.getPackageManager().getLaunchIntentForPackage(appPkg);
+			if (intent == null) intent = new Intent(app, LauncherActivity.class);
+			intent.addFlags(FLAG_ACTIVITY_NEW_TASK);
+			try {
+				app.startActivity(intent);
+				disableAccelRotation();
+			} catch (Exception err) {
+				Log.e(err, "Failed to show the shared app");
+			}
 		}
 	}
 

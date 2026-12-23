@@ -9,7 +9,7 @@ repository. This folder only has the [changelog](CHANGELOG.md).
 On the Releases page, open **Assets** under the newest release and tap:
 
 ```
-ZStream-<version>-arm64.apk        for example ZStream-2.0.3-zs1-arm64.apk
+ZStream-<version>-arm64.apk        for example ZStream-2.0.3-zs6-arm64.apk
 ```
 
 This file works on any 64-bit Android phone (almost every phone made since 2019).
@@ -20,7 +20,7 @@ If ZStream is already installed, follow [Updating](../README.md#updating) ([็น้
 
 ## Version numbers
 
-`2.0.3-zs1` means **Fermata 2.0.3** plus **ZStream build 1**. A higher number is newer. Older versions stay
+`2.0.3-zs6` means **Fermata 2.0.3** plus **ZStream build 6**. A higher number is newer. Older versions stay
 on the Releases page.
 
 ## Check the download (optional)
@@ -28,8 +28,8 @@ on the Releases page.
 Each release also has a file called `SHA256SUMS.txt`. To check that your APK downloaded completely and
 wasn't changed:
 
-- **Windows:** `certutil -hashfile ZStream-2.0.3-zs1-arm64.apk SHA256`
-- **macOS / Linux:** `shasum -a 256 ZStream-2.0.3-zs1-arm64.apk`
+- **Windows:** `certutil -hashfile ZStream-2.0.3-zs6-arm64.apk SHA256`
+- **macOS / Linux:** `shasum -a 256 ZStream-2.0.3-zs6-arm64.apk`
 
 The result must match the line in `SHA256SUMS.txt`.
 

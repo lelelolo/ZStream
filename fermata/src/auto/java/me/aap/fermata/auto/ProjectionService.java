@@ -29,13 +29,13 @@ public class ProjectionService extends Service {
 	private static final String CAPTURE_INTENT = "CaptureIntent";
 	private static Promise<MediaProjection> promise;
 
-	static FutureSupplier<MediaProjection> start() {
+	static FutureSupplier<MediaProjection> start(boolean wholePhone) {
 		if (promise != null) promise.cancel();
 		var p = promise = new Promise<>();
 		p.thenRun(() -> {
 			if (promise == p) promise = null;
 		});
-		var start = ProjectionActivity.start().onCompletion((i, err) -> {
+		var start = ProjectionActivity.start(wholePhone).onCompletion((i, err) -> {
 			if (promise != p) return;
 			if (err == null) {
 				try {
@@ -122,15 +122,6 @@ public class ProjectionService extends Service {
 			p.complete(null);
 		}
 		return super.onStartCommand(intent, flags, startId);
-	}
-
-	@Override
-	public void onDestroy() {
-		super.onDestroy();
-		if (promise != null) {
-			promise.cancel();
-			promise = null;
-		}
 	}
 
 	@Nullable

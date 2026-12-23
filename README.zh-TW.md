@@ -13,17 +13,32 @@
 
 ## 功能簡介
 
-ZStream 可以把手機上的 App（例如 YouTube）顯示在車上的 Android Auto 螢幕。已在 **Zeekr 7X** 搭配 Samsung Galaxy 手機（Android 17、One UI 9）上測試。
+ZStream 可以把手機畫面顯示在車上的 Android Auto 螢幕：可以是**整支手機**，也可以只顯示**一個 App**（例如 YouTube）。已在 **Zeekr 7X** 搭配 Samsung Galaxy 手機（Android 17、One UI 9）上測試。
 
-安裝後，Android Auto 會出現三個圖示：
+安裝後，Android Auto 會出現五個圖示：
 
-| 圖示 | 功能 |
-|---|---|
-| **ZStream Mirror**（橘色） | 在 Android Auto 分割畫面中顯示一個手機 App，旁邊是您的地圖。 |
-| **FS ZStream Mirror** | 同上，但為全螢幕。 |
-| **ZStream Auto** | Fermata 本身的車用畫面，內建 YouTube 和網頁瀏覽器。*實驗性功能：* 在 Zeekr 上曾出現黑畫面；如果遇到，請改用 Mirror 圖示。 |
+| | 圖示 | 顯示內容 | 位置 |
+|---|---|---|---|
+| <img src="docs/images/icon-phone.png" width="40" alt="黃色圖示"> | **ZStream Phone**（黃色） | 整支手機的畫面 | Waze 或 Google 地圖旁邊 |
+| <img src="docs/images/icon-fs-phone.png" width="40" alt="綠色圖示"> | **FS ZStream Phone**（綠色） | 整支手機的畫面 | 全螢幕 |
+| <img src="docs/images/icon-mirror.png" width="40" alt="橘色圖示"> | **ZStream Mirror**（橘色） | 一個手機 App | Waze 或 Google 地圖旁邊 |
+| <img src="docs/images/icon-fs-mirror.png" width="40" alt="紫色圖示"> | **FS ZStream Mirror**（紫色） | 一個手機 App | 全螢幕 |
+| <img src="docs/images/icon-auto.png" width="40" alt="藍色圖示"> | **ZStream Auto**（藍色） | Fermata 本身的車用畫面，內建 YouTube 和網頁瀏覽器。*實驗性功能：* 在 Zeekr 上曾出現黑畫面；如果遇到，請改用其他圖示。 | 地圖旁邊 |
 
-Mirror 圖示**一次只顯示一個手機 App**。要換成其他 App，請重新開啟 Mirror，再選擇另一個 App。
+> **FS 是 Full Screen（全螢幕）的意思。** **有 FS** 的圖示會佔滿整個車上螢幕；**沒有 FS** 的圖示會顯示在地圖旁邊。車上螢幕會把較長的名稱截短（*FS ZStream Ph…*），所以用顏色分辨最簡單。
+
+**不確定該用哪一個？**
+
+- 想同時看影片**和** Waze：用 **ZStream Phone**（黃色）。
+- 想要大畫面、不需要地圖：用 **FS ZStream Phone**（綠色）。
+- 不想讓訊息和通知出現在車上：用 **ZStream Mirror**（橘色或紫色）。
+
+| | 整支手機（黃色、綠色） | 單一 App（橘色、紫色） |
+|---|---|---|
+| 需要先在手機上選 App | 不需要 | 需要，每次開始分享時都要選 |
+| 換成其他 App | 隨時可以在車上螢幕切換 | 需要重新開始分享 |
+| 在手機上開啟其他 App 時 | 車上會顯示該 App | 車上會顯示提示訊息，直到您回到原本的 App |
+| 通知和訊息 | **車上看得到** | 不會顯示 |
 
 ## ⚠️ 安全第一
 
@@ -43,7 +58,8 @@ Mirror 圖示**一次只顯示一個手機 App**。要換成其他 App，請重�
   9. [重新開啟 Play Protect 和 Auto Blocker](#9-重新開啟-play-protect-和-auto-blocker)
   10. [授予 ZStream 權限](#10-授予-zstream-權限)
   11. [設定 Android Auto](#11-設定-android-auto)
-- **[在車上使用](#在車上使用)**：[開始鏡像](#開始鏡像) · [車上螢幕的按鈕](#車上螢幕的按鈕) ·
+- **[在車上使用](#在車上使用)**：[開始之前](#開始之前) · [和 Waze 並排](#和-waze-或-google-地圖並排) ·
+  [全螢幕](#全螢幕) · [選擇 App](#選擇要分享的-app僅限-zstream-mirror) · [車上螢幕的按鈕](#車上螢幕的按鈕) ·
   [切換 App](#切換到其他-app) · [停止](#停止) · [小提示](#小提示)
 - **[更新](#更新)**
 - **[疑難排解](#疑難排解)**
@@ -62,7 +78,7 @@ Mirror 圖示**一次只顯示一個手機 App**。要換成其他 App，請重�
 
 選單路徑以 **Samsung** 手機（One UI）為準，其他手機的名稱也很相近。截圖來自一般 Android 手機，所以您的畫面可能略有不同。截圖中的紅框表示要點按的地方。
 
-ZStream 在手機上的 App 名稱是 **ZStream Auto**，在「設定」中請找這個名稱。ZStream 本身的選單和大部分訊息會依手機語言顯示中文或英文，但三個圖示的名稱一律是英文。
+ZStream 在手機上的 App 名稱是 **ZStream Auto**，在「設定」中請找這個名稱。ZStream 本身的選單和大部分訊息會依手機語言顯示中文或英文，但各個圖示的名稱一律是英文。
 
 ### 1. 準備事項
 
@@ -75,7 +91,7 @@ ZStream 在手機上的 App 名稱是 **ZStream Auto**，在「設定」中請�
 
 1. 在手機上用 Chrome 開啟這個連結：
    **https://github.com/lelelolo/ZStream/releases/latest**
-2. 往下捲動到 **Assets**，點按 **`ZStream-…-arm64.apk`**，例如 `ZStream-2.0.3-zs1-arm64.apk`。
+2. 往下捲動到 **Assets**，點按 **`ZStream-…-arm64.apk`**，例如 `ZStream-2.0.3-zs6-arm64.apk`。
 3. 如果 Chrome 警告 *"this type of file can harm your device"*（這類檔案可能會損害裝置），點按 **Download anyway**（仍要下載）。檔案會存到手機的 **Downloads**（下載）資料夾。
 
 ### 3. 下載 KingInstaller
@@ -184,7 +200,7 @@ Android Auto 就不會顯示它。
 
 ### 10. 授予 ZStream 權限
 
-ZStream 需要四項權限，才能把手機畫面鏡像到車上。請現在就在家裡設定好。如果略過，第一次在車上開啟 Mirror 時，手機會逐一開啟這些設定頁面。
+ZStream 需要四項權限，才能把手機畫面顯示在車上。請現在就在家裡設定好。如果略過，第一次在車上開啟 ZStream 圖示時，手機會逐一開啟這些設定頁面。
 
 #### 10a. 允許受限制的設定（協助工具需要）
 
@@ -202,7 +218,7 @@ Android 會對不是從應用程式商店安裝的 App 隱藏某些設定。您�
 
 #### 10b. 協助工具
 
-開啟 Mirror 時，ZStream 會用協助工具權限替您點按 **Start now**（立即開始）按鈕，並把您在車上螢幕的點按動作傳送到手機，包括 Home（主畫面）和 Back（返回）按鈕。
+ZStream 會用協助工具權限替您回答 Android 的「分享螢幕畫面」問題，並把您在車上螢幕的點按動作傳送到手機，包括 Home（主畫面）和 Back（返回）按鈕。
 
 1. **Settings**（設定）› **Accessibility**（協助工具／無障礙設定）› **Installed apps**（已安裝的應用程式；其他手機：**Downloaded apps**）› **ZStream Auto**。
 2. 開啟 **Use ZStream Auto**（使用 ZStream Auto）。
@@ -213,7 +229,7 @@ Android 會對不是從應用程式商店安裝的 App 隱藏某些設定。您�
 
    ![允許完全控制](docs/images/install-10b-accessibility-allow.png)
 
-> 更新 ZStream 或強制停止 ZStream 後，Android 可能會再次關閉這項設定。如果 Mirror 無法啟動，請先檢查這裡。
+> 更新 ZStream 或強制停止 ZStream 後，Android 可能會再次關閉這項設定。如果 ZStream 在車上無法啟動，請先檢查這裡。
 
 #### 10c. 顯示在上層
 
@@ -223,7 +239,7 @@ Android 會對不是從應用程式商店安裝的 App 隱藏某些設定。您�
 
 #### 10d. 修改系統設定
 
-鏡像時 ZStream 會把手機轉成橫向，讓車上得到寬螢幕畫面；停止時會把設定還原。
+在車上使用時，ZStream 會把手機轉成橫向以得到寬螢幕畫面，並調暗手機螢幕；停止時會把兩者還原。
 
 **Settings**（設定）› **Apps**（應用程式）› **ZStream Auto** › **Change system settings**（變更系統設定）› **開啟**。其他手機稱為 *Modify system settings*（修改系統設定）。
 
@@ -235,11 +251,11 @@ Android 會對不是從應用程式商店安裝的 App 隱藏某些設定。您�
 
 1. 開啟 **Settings**（設定）› **Connected devices**（連接的裝置）› **Android Auto**。其他手機可以在「設定」中搜尋 *Android Auto*。
 2. 點按 **Customise Launcher**（自訂啟動器）。
-3. 勾選 **FS ZStream Mirror**、**ZStream Auto** 和 **ZStream Mirror**。可以把它們拖曳到清單前面，讓它們在車上排在前面。
+3. 勾選五個 ZStream 圖示：**ZStream Phone**、**FS ZStream Phone**、**ZStream Mirror**、**FS ZStream Mirror** 和 **ZStream Auto**（**FS** 是全螢幕的意思）。可以把它們拖曳到清單前面，讓它們在車上排在前面。
 
    ![自訂啟動器中的 ZStream 圖示](docs/images/install-11a-aa-launcher.png)
 
-如果這個清單中有三個 ZStream 圖示，就表示**全部安裝正確**。🎉
+如果這個清單中有 ZStream 圖示，就表示**全部安裝正確**。🎉
 
 #### 11b. 只在圖示沒出現時：未知來源
 
@@ -265,62 +281,94 @@ Android 會對不是從應用程式商店安裝的 App 隱藏某些設定。您�
 
 ## 在車上使用
 
-### 開始鏡像
+### 開始之前
 
 1. 像平常一樣把手機連接到車上，讓 Android Auto 啟動。
-2. **解鎖手機。** 手機鎖定時，Android Auto 無法開始鏡像。
-3. 在車上螢幕開啟 Android Auto 的 App 清單，點按 **ZStream Mirror**（橘色圖示，顯示在地圖旁邊）或
-   **FS ZStream Mirror**（全螢幕）。
+2. **解鎖手機。** 手機鎖定時，ZStream 無法開始分享畫面。
+3. 在車上螢幕按側邊欄最末端的按鈕 ①，開啟 Android Auto 的 App 清單。ZStream 的圖示如下 ②：
 
    ![車上螢幕的 ZStream 圖示](docs/images/using-01-car-icons.png)
 
-   *截圖中的地圖是虛構的示意圖，其他 App 已被遮住。*
+   *截圖中的地圖是虛構的示意圖，其他 App 已被遮住，ZStream 的圖示也特別排在一起。在您的車上，它們在清單中的位置可能不同。*
 
-4. Android 會在**手機**上顯示 **Choose app to share**（選擇要分享的 App）。點按您想在車上螢幕顯示的 App，例如 YouTube。
-   - 有些手機會先詢問要分享**單一 App** 還是**整個螢幕**。如果 ZStream 的協助工具權限已開啟，ZStream 會替您回答。
+請記住：**FS = Full Screen（全螢幕）**。沒有 FS = 顯示在地圖旁邊。
+
+> 第一次使用時，手機可能會逐一開啟[第 10 步](#10-授予-zstream-權限)的權限頁面。逐一開啟後返回即可。
+
+### 和 Waze 或 Google 地圖並排
+
+請使用**沒有 FS** 的圖示：**ZStream Phone**（黃色）或 **ZStream Mirror**（橘色）。
+
+1. 在車上螢幕**先**開啟 **Waze**（或 Google 地圖）。
+2. 按側邊欄最末端的按鈕，開啟 App 清單。如果出現的是地圖和音樂播放器並排的畫面，請再按一次。
+3. 點按 **ZStream Phone**（黃色），它會在 Waze 旁邊開啟。
+
+   ![ZStream Phone 顯示在地圖旁邊](docs/images/using-06-beside-map.png)
+
+4. 車上會顯示 ZStream 自己的 App 清單。點按您想看的 App，例如 YouTube。點按 **+** 可以把更多 App 加入清單。
+
+   如果使用 **ZStream Mirror**（橘色），請改在手機上選擇 App，請看[選擇要分享的 App](#選擇要分享的-app僅限-zstream-mirror)。
+
+**想放大 Waze：** 點按側邊欄的 Waze。**想回到影片：** 點按側邊欄中同一個 ZStream 圖示，或從 App 清單再次開啟它。畫面會直接繼續，不會再詢問。
+
+### 全螢幕
+
+請使用**有 FS** 的圖示：**FS ZStream Phone**（綠色）或 **FS ZStream Mirror**（紫色）。
+
+1. 在車上螢幕開啟 App 清單，點按 **FS ZStream Phone**（綠色），它會佔滿整個螢幕。
+
+   ![FS ZStream Phone 全螢幕](docs/images/using-07-full-screen.png)
+
+2. 車上會顯示 ZStream 自己的 App 清單。點按您想看的 App。
+
+   如果使用 **FS ZStream Mirror**（紫色），請改在手機上選擇 App，請看[選擇要分享的 App](#選擇要分享的-app僅限-zstream-mirror)。
+
+> **有 FS 的圖示無法和 Waze 或 Google 地圖並排。** Android Auto 只允許導航 App 使用全螢幕，所以有 FS 的圖示會被當成導航 App，而 Android Auto 一次只會顯示一個導航 App。如果把 FS 圖示切換成分割畫面，旁邊出現的會是您的音樂播放器（例如 VLC 或 Spotify），而不是 Waze。點按側邊欄中的 FS 圖示，即可回到全螢幕。想同時看 Waze 和影片，請使用沒有 FS 的圖示。
+
+### 選擇要分享的 App（僅限 ZStream Mirror）
+
+使用整支手機的圖示時不需要這一步。
+
+1. Android 會在**手機**上顯示 **Choose app to share**（選擇要分享的 App）。點按您想在車上顯示的 App，例如 YouTube。
    - 如果手機上沒有出現任何畫面，請確認手機已解鎖而且螢幕亮著。
-   - ⚠️ **不要在還沒選 App 時就關閉這個清單**（例如按返回鍵）。在 Android Auto 重新連線之前，ZStream 無法再次顯示它。如果發生了，請參考[疑難排解](#疑難排解)。
+   - 如果不小心關閉了這個清單，點按車上螢幕的 ZStream 畫面，它就會再次出現。
 
    ![手機上的分享畫面](docs/images/using-02-share-question.png)
 
    *截圖上方開啟中的 App 預覽畫面為示意圖。*
 
-5. 手機會轉成橫向，App 會出現在車上螢幕。現在您可以用車上的觸控螢幕操作它。
-   - 如果車上螢幕一直是**黑的**，請看看手機。ZStream 可能在最上層開啟了它自己的 App 清單。在清單中點按您的 App（例如 YouTube），它就會出現在車上。
+2. 手機會轉成橫向，App 會出現在車上螢幕。
 
-> ⚠️ **請讓分享中的 App 在手機上保持開啟。** 只有當 App 顯示在手機螢幕上時，Android 才會傳送畫面。如果您把它縮到背景、回到主畫面，或開啟其他 App 蓋住它，車上的畫面就會**停住不動**。在手機上重新開啟該 App，畫面就會繼續。這是 Android「分享單一 App」的運作方式，不是您的車或手機故障。
-
-> 第一次使用時，手機可能會逐一開啟[第 10 步](#10-授予-zstream-權限)的權限頁面。逐一開啟後返回即可。
+> **請讓分享中的 App 在手機上保持開啟。** 只有當該 App 顯示在手機螢幕上時，Android 才會傳送畫面。如果您開啟了其他畫面，車上會顯示 **"The app is hidden on the phone. Tap here to bring it back."**（中文介面：「App 已在手機上隱藏，點按這裡即可重新顯示」）。點按這則訊息，App 就會回來。
 
 ### 車上螢幕的按鈕
 
-在 **ZStream Mirror** 中，點按車上螢幕的空白（黑色）區域即可顯示按鈕，5 秒後會自動隱藏。
+先點按一次 ZStream 的畫面，按鈕就會出現，再點按您要的按鈕。幾秒後按鈕會自動隱藏。如果畫面周圍有黑色區域，請點按黑色區域，以免誤觸 App 裡的內容。
 
 ![Fill/Fit、Home 和 Back 按鈕](docs/images/using-03-toolbar.png)
 
 | 按鈕 | 功能 |
 |---|---|
-| ① **Fill / Fit**（填滿／完整顯示） | **Fill** 會放大畫面以填滿空間，左右兩邊會被裁掉。**Fit** 會顯示完整的手機畫面，但有黑邊。ZStream 會記住您的選擇。 |
-| ② **Home**（主畫面） | 在手機上開啟 ZStream 的 App 清單。再按一次或長按，可回到手機主畫面。⚠️ 兩者都會蓋住您分享的 App，車上的畫面會停住，直到您在手機上重新開啟該 App。 |
-| ③ **Back**（返回） | 等同手機的返回鍵。在 App 內切換頁面時請用這個按鈕。在 App 的第一頁按返回可能會關閉 App，畫面也會因此停住。 |
+| ① **Fill / Fit**（填滿／完整顯示） | **Fit** 會顯示完整的手機畫面，但有黑邊。**Fill** 會放大畫面，讓一般（16:9）影片剛好碰到左右兩邊，影片不會被裁掉。因為手機螢幕比影片更寬，手機畫面最左和最右的部分會被裁掉。ZStream 會分別記住每個圖示的選擇。 |
+| ② **Home**（主畫面） | 在手機上開啟 ZStream 的 App 清單。再按一次可回到手機主畫面。使用 **ZStream Mirror** 時，兩者都會蓋住您分享的 App，車上會顯示「App 已隱藏」的訊息。 |
+| ③ **Back**（返回） | 等同手機的返回鍵。 |
 
 ### 切換到其他 App
 
-ZStream **一次只能鏡像一個 App**。要顯示其他 App：
-
-1. 在**手機**上停止目前的分享：拉下通知面板，在螢幕分享通知上點按 **Stop**（停止），或點按狀態列中的分享圖示。
-2. 在**車上螢幕**點按另一個 Android Auto 圖示（例如地圖），再點按一次 **ZStream Mirror**。
-3. 在手機上選擇新的 App。
+- **ZStream Phone**（黃色、綠色）：按 **Home** ②，再點按其他 App。
+- **ZStream Mirror**（橘色、紫色）**一次只能顯示一個 App**。要重新選擇：在車上螢幕開啟任一個 **ZStream Phone** 圖示，再開啟 **ZStream Mirror**，手機就會再次詢問要分享哪個 App。
 
 ### 停止
 
-拔掉手機即可。若不想拔線，可以在手機的螢幕分享通知上點按 **Stop**（停止）。分享停止後，ZStream 會把手機的螢幕旋轉設定還原。
+拔掉手機即可。若不想拔線，可以在手機上拉下通知面板，在螢幕分享通知上點按 **Stop**（停止）。分享停止後，ZStream 會把手機的螢幕旋轉和亮度還原。
 
 ### 小提示
 
-- 開始鏡像時**保持手機解鎖**。鏡像開始後，ZStream 會讓螢幕保持亮著。
+- 在車上使用時，**手機螢幕會變得很暗**，這是正常的：ZStream 會調低亮度，並讓螢幕保持開啟。請不要鎖定手機，鎖定可能會停止分享。
+- **私人訊息：** 使用整支手機的圖示時，車上所有人都看得到手機收到的內容。請先開啟 *Do not disturb*（勿擾／請勿打擾），或改用 **ZStream Mirror**。
 - **Samsung Flow / Link to Windows（連結至 Windows）：** 開始前請先關閉。它們會搶走螢幕分享，導致車上螢幕變黑。
 - **行動數據：** 串流影片會使用手機的行動數據。
+- **Android 13 或更舊的版本：** 這些版本無法只分享單一 App，所以四個圖示都會顯示整支手機。
 
 ---
 
@@ -330,12 +378,12 @@ ZStream **一次只能鏡像一個 App**。要顯示其他 App：
 
 > **Update**（更新）
 >
-> ZStream v2.0.4-zs2 is available.
+> ZStream v2.0.4-zs7 is available.
 >
 > Tap OK to open the download page. Install the new APK with KingInstaller, the same way as the first time,
 > so Android Auto keeps showing ZStream.
 
-意思是：「ZStream v2.0.4-zs2 已推出。點按 OK 開啟下載頁面。請用 KingInstaller 安裝新的 APK，方式和第一次相同，這樣 Android Auto 才會繼續顯示 ZStream。」*（版本號碼僅為範例。）*
+意思是：「ZStream v2.0.4-zs7 已推出。點按 OK 開啟下載頁面。請用 KingInstaller 安裝新的 APK，方式和第一次相同，這樣 Android Auto 才會繼續顯示 ZStream。」*（版本號碼僅為範例。）*
 
 1. 點按 **OK**，會開啟下載頁面。
 2. 下載新的 **`ZStream-…-arm64.apk`**，方式同[第 2 步](#2-下載-zstream)。
@@ -345,6 +393,7 @@ ZStream **一次只能鏡像一個 App**。要顯示其他 App：
 5. 重新開啟 Play Protect 和 Auto Blocker。
 6. **檢查協助工具：** 更新後，Android 有時會關閉 ZStream 的協助工具權限。開啟 **Settings**（設定）›
    **Accessibility**（協助工具）› **Installed apps**（已安裝的應用程式）› **ZStream Auto**，如有需要請重新開啟。
+7. **查看新圖示：** 新版本可能會增加圖示。如果車上沒有出現，請在 **Customise Launcher**（自訂啟動器）中勾選（[第 11a 步](#11a-在車上顯示-zstream-圖示)）。
 
 > **重要：** 一定要用 **KingInstaller** 更新。如果直接點按 APK、用 Android 的一般安裝程式安裝，Android Auto 就不會再顯示
 > ZStream。萬一發生，請用 KingInstaller 再安裝一次同一個 APK。
@@ -356,20 +405,37 @@ ZStream 不會自行下載或安裝任何東西。要關閉更新檢查：在手
 
 ## 疑難排解
 
+**開啟 ZStream 後，旁邊出現的是音樂播放器，而不是 Waze**
+- 您開啟的是**有 FS**（全螢幕）的圖示，它無法和 Waze 或 Google 地圖並排。請先開啟 Waze，再開啟 **ZStream Phone**（黃色）或 **ZStream Mirror**（橘色）。請參考[和 Waze 或 Google 地圖並排](#和-waze-或-google-地圖並排)。
+
+**點按 Waze 後，它只佔螢幕的一部分**
+- 在側邊欄**再點按一次** Waze。第一次點按會開啟它，第二次點按會變成全螢幕。
+
+**手機畫面的左右兩邊被裁掉**
+- 目前是 **Fill**（填滿）模式。點按畫面，再點按 **Fill / Fit** ①，切換成 **Fit**（完整顯示）。請參考[車上螢幕的按鈕](#車上螢幕的按鈕)。
+
+**車上顯示 "The app is hidden on the phone. Tap here to bring it back."（中文介面：「App 已在手機上隱藏，點按這裡即可重新顯示」）**
+- 您正在使用 **ZStream Mirror**，而手機上開啟了其他畫面。點按車上螢幕的訊息，或在手機上重新開啟該 App。整支手機的圖示沒有這個限制。
+
 **不小心關閉了 "Choose app to share"（選擇要分享的 App），或車上顯示 "Screen capture request rejected"（中文介面：「無法取得螢幕截圖權限」）**
-- 在同一次連線中，ZStream 無法再次顯示這個清單。
-- 最快的解決方法：中斷 Android Auto 再重新連線。拔掉手機的傳輸線再插回去（無線 Android Auto：把手機的藍牙關閉再開啟）。然後再點按一次 **ZStream Mirror**，清單就會再出現。
-- 不要用強制停止 ZStream 的方式解決，原因請見下一項。
+- 點按**車上螢幕**的 ZStream 畫面，手機就會再次顯示這個清單。
+- 如果沒有出現，請中斷 Android Auto 再重新連線：拔掉手機的傳輸線再插回去（無線 Android Auto：把手機的藍牙關閉再開啟），然後再次開啟 ZStream 圖示。
+- 不要用強制停止 ZStream 的方式解決，這可能會關閉它的協助工具權限。
 
-**車上的畫面停住不動**
-- 您分享的 App 在手機上被縮到背景或被其他畫面蓋住了。在手機上重新開啟它（按「最近使用的應用程式」按鈕，再點按該 App），畫面就會繼續。請參考[讓分享中的 App 保持開啟](#開始鏡像)。
-- 鏡像時不要鎖定手機，鎖定可能會停止分享。如果發生了，請解鎖手機，再重新開啟 Mirror。
+**畫面很小，只出現在黑色螢幕的一部分**
+- 從一個 FS 圖示直接切換到另一個 FS 圖示時，可能會發生這種情況。點按一次車上螢幕，畫面就會恢復正常大小。
 
-**Mirror 無法啟動，或在車上螢幕點按沒有反應**
+**車上顯示 "App content hidden from screen share for security"（基於安全考量，螢幕分享時會隱藏應用程式內容）**
+- Android 會在分享螢幕時隱藏私密頁面，例如手機設定或銀行 App。開啟其他 App，畫面就會恢復。
+
+**車上的畫面停住了**
+- 使用 ZStream 時不要鎖定手機，鎖定可能會停止分享。請解鎖手機，再重新開啟 ZStream 圖示。
+
+**ZStream 無法啟動，或在車上螢幕點按沒有反應**
 - 檢查 ZStream Auto 的**協助工具**是否仍然開啟。更新後，或 ZStream 被強制停止後（**Settings**（設定）› **Apps**（應用程式）›
   **ZStream Auto** › **Force stop**（強制停止）），Android 可能會把它關閉。請重新開啟（[第 10b 步](#10b-協助工具)）。
-- 然後中斷 Android Auto、重新連線，再開啟一次 Mirror。
-- 開啟 Mirror 時，請確認手機已解鎖。
+- 然後中斷 Android Auto、重新連線，再開啟一次 ZStream 圖示。
+- 開始時請確認手機已解鎖。
 
 **Android Auto 中沒有 ZStream 圖示（自訂啟動器）**
 - ZStream 必須用 KingInstaller 安裝。請檢查[第 8 步](#8-確認安裝成功)：必須顯示 *"App installed from Google Play Store"*。如果不是，請解除安裝 ZStream Auto，再用 KingInstaller 重新安裝。
@@ -387,8 +453,8 @@ ZStream 不會自行下載或安裝任何東西。要關閉更新檢查：在手
 **車上螢幕是黑的**
 - 看看手機。如果手機顯示 ZStream 的 App 清單，點按您分享的 App。
 - 如果 Samsung Flow / Link to Windows 正在執行，請關閉。
-- 如果您用的是 **ZStream Auto**：它是實驗性功能，在部分車款上可能會顯示黑畫面。請改用 **ZStream Mirror**。
-- 重新開啟 Mirror。
+- 如果您用的是 **ZStream Auto**（藍色）：它是實驗性功能，在部分車款上可能會顯示黑畫面。請改用 **ZStream Phone**。
+- 重新開啟 ZStream 圖示。
 
 **分享問題沒有被自動回答**
 - ZStream 的協助工具權限已關閉，這常在更新或強制停止後發生。請重新開啟（[第 10b 步](#10b-協助工具)）。
@@ -410,8 +476,10 @@ Android 版本和車款。
 ### ZStream 與 Fermata 的差異
 
 - 使用自己的套件名稱（`me.aap.fermata.auto.ZStream`），所以會安裝在 Fermata **旁邊**，而不是取代它。
-- Mirror：新增 **Fill / Fit** 按鈕，讓手機畫面可以填滿車上螢幕、沒有黑邊。
-- Mirror：像 "Unlock your phone…" 這類訊息會保持在螢幕的可見範圍內。
+- 除了 Fermata 原有的單一 App 圖示，新增兩個**整支手機**圖示：一個和 Waze 並排，一個全螢幕。
+- 新增 **Fill / Fit** 按鈕，讓影片可以用滿車上螢幕的寬度。
+- 在分割畫面中，全螢幕圖示只會使用看得見的部分。
+- 分享的 App 在手機上被隱藏時，車上會顯示訊息，而不是停住的畫面。點按一次就能讓 App 回來。
 - 更新通知指向這個 GitHub 專案，而且只會開啟下載頁面。
 - 這份新手教學，說明如何用 KingInstaller 安裝，讓 Android Auto 顯示這個 App。
 
